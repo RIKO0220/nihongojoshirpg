@@ -395,104 +395,45 @@ addFurigana(
 // =========================
 
 function showOwnedCharacters(){
-
-    const area =
-        document
-        .getElementById(
-            "ownedCharacterChoices"
-        );
-
-
+    const area = document.getElementById("ownedCharacterChoices");
     area.innerHTML = "";
 
-
-    const owned =
-        Array.isArray(
-            currentUserData.ownedCharacters
-        )
+    const owned = Array.isArray(currentUserData.ownedCharacters)
         ? currentUserData.ownedCharacters
         : [];
 
-
-    const party =
-        Array.isArray(
-            currentUserData.partyCharacters
-        )
+    const party = Array.isArray(currentUserData.partyCharacters)
         ? currentUserData.partyCharacters
         : [];
 
-
     if(owned.length === 0){
-
-        area.innerHTML =
-"<p>"
-+
-addFurigana(
-    "現在、仲間はいません。"
-)
-+
-"</p>";
-
+        area.innerHTML = "<p>" + addFurigana("現在、仲間はいません。") + "</p>";
         return;
-
     }
 
+    owned.forEach(character => {
+        const label = document.createElement("label");
+        label.className = "characterCheck";
 
-    owned.forEach(
-        character => {
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.name = "partyCharacter";
+        input.value = character;
+        input.checked = party.includes(character);
 
-        const label =
-            document.createElement(
-                "label"
-            );
+        // 最大2人までの制限をつける
+        input.addEventListener("change", () => {
+            const checkedCount = document.querySelectorAll('input[name="partyCharacter"]:checked').length;
+            if (checkedCount > 2) {
+                input.checked = false;
+                alert("一緒に戦える仲間は2人までだよ！");
+            }
+        });
 
-
-        label.className =
-            "characterCheck";
-
-
-        const input =
-            document.createElement(
-                "input"
-            );
-
-
-        input.type =
-            "checkbox";
-
-
-        input.name =
-            "partyCharacter";
-
-
-        input.value =
-            character;
-
-
-        input.checked =
-            party.includes(
-                character
-            );
-
-
-        label.appendChild(
-            input
-        );
-
-
-        label.appendChild(
-            document.createTextNode(
-                " " + character
-            )
-        );
-
-
-        area.appendChild(
-            label
-        );
-
+        label.appendChild(input);
+        label.appendChild(document.createTextNode(" " + character + "属性"));
+        area.appendChild(label);
     });
-
 }
 
 
@@ -804,6 +745,21 @@ function setupIndexFurigana(){
 }
 
 setupIndexFurigana();
+
+// ホームに戻ったとき、直前にプレイしていたユーザーを自動で読み込む
+window.addEventListener("DOMContentLoaded", () => {
+    const lastPlayer = localStorage.getItem("currentPlayer");
+    if (lastPlayer) {
+        const nameInput = document.getElementById("playerName");
+        if (nameInput) {
+            nameInput.value = lastPlayer;
+            // Firebase SDKの初期化を少し待ってから自動読み込み
+            setTimeout(() => {
+                loadUser();
+            }, 300);
+        }
+    }
+});
 
 function downloadAllLogsCSVFromIndex() {
     const allLogs = [];
